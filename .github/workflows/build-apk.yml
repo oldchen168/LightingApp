@@ -24,25 +24,17 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Grant execute permission for gradlew
-        run: |
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-          else
-            echo "gradlew not found, will use gradle wrapper generation"
-          fi
+        run: chmod +x ./gradlew
 
-      - name: Create local.properties (dummy)
+      - name: Create local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Build Debug APK
-        run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.9
-            chmod +x ./gradlew
-          fi
-          ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -50,9 +42,3 @@ jobs:
           name: LightingApp-debug
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
-
-      - name: List APK info
-        run: |
-          echo "=== Generated APK ==="
-          ls -lh app/build/outputs/apk/debug/
-          echo "====================="
